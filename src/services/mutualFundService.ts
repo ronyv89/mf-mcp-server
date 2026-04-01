@@ -14,7 +14,7 @@ export class MutualFundService {
     const schemes = await mfApiProvider.searchSchemes(query, limit * 2); // Get more to filter
     
     let results: FundSearchResult[] = schemes.map(scheme => ({
-      schemeCode: scheme.schemeCode,
+      schemeCode: String(scheme.schemeCode),
       schemeName: scheme.schemeName,
       amc: undefined, // MFAPI doesn't provide AMC in search
       category: undefined, // MFAPI doesn't provide category in search
@@ -46,7 +46,7 @@ export class MutualFundService {
     const result = await mfApiProvider.listSchemes(page, limit);
     
     const funds: Fund[] = result.schemes.map(scheme => ({
-      schemeCode: scheme.schemeCode,
+      schemeCode: String(scheme.schemeCode),
       schemeName: scheme.schemeName
     }));
 
@@ -78,7 +78,7 @@ export class MutualFundService {
     const summary = await this.calculateFundSummary(navHistory);
 
     return {
-      schemeCode: details.meta.scheme_code,
+      schemeCode: String(details.meta.scheme_code),
       schemeName: details.meta.scheme_name,
       category: details.meta.scheme_category,
       amc: undefined, // Extract from scheme name if possible

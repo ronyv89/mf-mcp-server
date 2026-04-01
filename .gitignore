@@ -43,3 +43,4 @@ coverage/
 # Cache directories
 .cache/
 .tmp/
+test_tools.ts

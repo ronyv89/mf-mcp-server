@@ -7,8 +7,7 @@ import type {
   MfApiScheme, 
   MfApiSchemeDetails, 
   MfApiLatestNav, 
-  MfApiNavRecord,
-  MfApiSearchResult 
+  MfApiNavRecord, 
 } from './types.js';
 
 export class MfApiProvider implements FundProvider {
@@ -28,13 +27,13 @@ export class MfApiProvider implements FundProvider {
       const cacheKey = this.getCacheKey('search', { q: query, limit: limit.toString() });
       
       return await globalCache.getOrSet(cacheKey, async () => {
-        const response = await httpGet<MfApiSearchResult>(`${this.baseUrl}/mf/search?q=${encodeURIComponent(query)}`);
+        const response = await httpGet<MfApiScheme[]>(`${this.baseUrl}/mf/search?q=${encodeURIComponent(query)}`);
         
-        if (!response.schemes || !Array.isArray(response.schemes)) {
-          throw new DataNotFoundError(`No schemes found for query: ${query}`);
+        if (!Array.isArray(response)) {
+          throw new DataNotFoundError(`No response for query: ${query}`);
         }
 
-        return response.schemes.slice(0, limit);
+        return response.slice(0, limit);
       }, 300) as Promise<MfApiScheme[]>;
 
     } catch (error) {
