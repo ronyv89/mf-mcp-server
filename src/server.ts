@@ -69,7 +69,8 @@ export class MfMcpServer {
         const validatedArgs = tool.inputSchema.parse(args);
         
         // Call the tool handler
-        const result = await tool.handler(validatedArgs);
+        // TypeScript cannot link the inputSchema union branch to the handler branch so we use type assertion
+        const result = await (tool.handler as any)(validatedArgs);
         
         return {
           content: [
