@@ -1,9 +1,9 @@
 import { mfApiProvider } from '../providers/mfapi.js';
-import { formatDate, sortByDate, getDateRange } from '../utils/dates.js';
+import { sortByDate, getDateRange } from '../utils/dates.js';
 import { roundToDecimals, calculateReturn, isValidNumber } from '../utils/numbers.js';
 import { DataNotFoundError, ValidationError } from '../utils/errors.js';
 import type { Fund, FundSearchResult, PaginatedFunds } from '../types/fund.js';
-import type { NavRecord, NavHistory, LatestNav } from '../types/nav.js';
+import type { NavHistory, LatestNav } from '../types/nav.js';
 
 export class MutualFundService {
   async searchFunds(query: string, limit: number = 10, amc?: string, category?: string): Promise<FundSearchResult[]> {
@@ -106,7 +106,7 @@ export class MutualFundService {
       const history = await mfApiProvider.getNavHistory(schemeCode);
       if (history.length >= 2) {
         const sortedHistory = sortByDate(history);
-        const previousNav = parseFloat(sortedHistory[sortedHistory.length - 2].nav);
+        const previousNav = parseFloat((sortedHistory[sortedHistory.length - 2] as any).nav);
         if (isValidNumber(previousNav)) {
           change = roundToDecimals(nav - previousNav);
           changePercent = roundToDecimals(calculateReturn(previousNav, nav));
@@ -151,7 +151,7 @@ export class MutualFundService {
       .filter(record => isValidNumber(record.nav));
 
     // Sort by date ascending
-    processedHistory = sortByDate(processedHistory);
+    processedHistory = sortByDate(processedHistory) as any;
 
     // Apply limit if specified
     if (limit && limit > 0) {
@@ -231,8 +231,8 @@ export class MutualFundService {
     }
 
     const sortedRecords = sortByDate(validRecords);
-    const latestNav = sortedRecords[sortedRecords.length - 1].nav;
-    const oldestNav = sortedRecords[0].nav;
+    const latestNav = (sortedRecords[sortedRecords.length - 1] as any).nav;
+    const oldestNav = (sortedRecords[0] as any).nav;
 
     return {
       totalRecords: sortedRecords.length,

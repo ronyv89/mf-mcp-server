@@ -124,7 +124,7 @@ export class ScreeningService {
     return funds;
   }
 
-  private async getFundDataForScreening(fund: Fund, request: ScreeningRequest): Promise<{
+  private async getFundDataForScreening(fund: Fund, _request: ScreeningRequest): Promise<{
     fund: Fund;
     historyDays: number;
     metrics: Record<string, unknown>;
@@ -153,17 +153,19 @@ export class ScreeningService {
         
         // Extract relevant metrics for screening
         if (indicators.indicators.rsi) {
-          metrics.rsi = indicators.indicators.rsi.value;
-          metrics.rsi_level = indicators.indicators.rsi.level;
+          const rsi = indicators.indicators.rsi as any;
+          metrics.rsi = rsi.value;
+          metrics.rsi_level = rsi.level;
         }
 
         if (indicators.indicators.volatility) {
-          metrics.volatility = indicators.indicators.volatility.coefficientOfVariation;
-          metrics.volatility_signal = indicators.indicators.volatility.signal;
+          const volatility = indicators.indicators.volatility as any;
+          metrics.volatility = volatility.coefficientOfVariation;
+          metrics.volatility_signal = volatility.signal;
         }
 
         if (indicators.indicators.returns) {
-          const returns = indicators.indicators.returns;
+          const returns = indicators.indicators.returns as any;
           if (returns['90d']) {
             metrics.return_90d = returns['90d'].annualized_return;
           }
@@ -246,10 +248,10 @@ export class ScreeningService {
         return value !== ruleValue;
       
       case 'in':
-        return Array.isArray(ruleValue) && ruleValue.includes(value);
+        return Array.isArray(ruleValue) && ruleValue.includes(value as any);
       
       case 'nin':
-        return Array.isArray(ruleValue) && !ruleValue.includes(value);
+        return Array.isArray(ruleValue) && !ruleValue.includes(value as any);
       
       default:
         return false;

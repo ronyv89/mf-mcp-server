@@ -18,7 +18,7 @@ export async function compareMutualFunds(args: z.infer<typeof compareMutualFunds
 
     for (const schemeCode of args.schemeCodes) {
       try {
-        const fundData = await this.getFundComparisonData(schemeCode, requestedMetrics);
+        const fundData = await getFundComparisonData(schemeCode, requestedMetrics);
         comparisons.push(fundData);
       } catch (error) {
         errors.push(`${schemeCode}: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -36,7 +36,7 @@ export async function compareMutualFunds(args: z.infer<typeof compareMutualFunds
     const summary = `Compared ${successfulComparisons.length}/${args.schemeCodes.length} mutual funds across ${requestedMetrics.length} metrics`;
 
     // Generate comparison insights
-    const insights = this.generateComparisonInsights(successfulComparisons, requestedMetrics);
+    const insights = generateComparisonInsights(successfulComparisons, requestedMetrics);
 
     return {
       ok: true,

@@ -35,7 +35,7 @@ export class MfApiProvider implements FundProvider {
         }
 
         return response.schemes.slice(0, limit);
-      }, 300);
+      }, 300) as Promise<MfApiScheme[]>;
 
     } catch (error) {
       if (error instanceof DataNotFoundError) {
@@ -67,7 +67,7 @@ export class MfApiProvider implements FundProvider {
           schemes,
           total: response.length
         };
-      }, 600);
+      }, 600) as Promise<{ schemes: MfApiScheme[]; total: number }>;
 
     } catch (error) {
       throw new ProviderError(`Failed to list schemes: ${error instanceof Error ? error.message : 'Unknown error'}`, {
@@ -89,7 +89,7 @@ export class MfApiProvider implements FundProvider {
         }
 
         return response;
-      }, 300);
+      }, 300) as Promise<MfApiSchemeDetails>;
 
     } catch (error) {
       if (error instanceof DataNotFoundError) {
@@ -113,7 +113,7 @@ export class MfApiProvider implements FundProvider {
         }
 
         return response;
-      }, 60);
+      }, 60) as Promise<MfApiLatestNav>;
 
     } catch (error) {
       if (error instanceof DataNotFoundError) {
@@ -153,7 +153,7 @@ export class MfApiProvider implements FundProvider {
         }
 
         return navData;
-      }, 600);
+      }, 600) as Promise<MfApiNavRecord[]>;
 
     } catch (error) {
       if (error instanceof DataNotFoundError) {

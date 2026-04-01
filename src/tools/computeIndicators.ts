@@ -40,7 +40,7 @@ export async function computeIndicators(args: z.infer<typeof computeIndicatorsSc
     const snapshot = await indicatorService.computeIndicators(
       args.schemeCode,
       args.indicators,
-      args.windows
+      args.windows as any
     );
 
     const indicatorCount = Object.keys(snapshot.indicators).length;
@@ -53,7 +53,7 @@ export async function computeIndicators(args: z.infer<typeof computeIndicatorsSc
       overall: snapshot.signals.overall,
       trend: snapshot.signals.trend,
       momentum: snapshot.signals.momentum,
-      strength: this.calculateSignalStrength(snapshot.indicators)
+      strength: calculateSignalStrength(snapshot.indicators)
     };
 
     return {

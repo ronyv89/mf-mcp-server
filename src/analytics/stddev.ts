@@ -1,4 +1,4 @@
-import { standardDeviation, mean } from '../utils/numbers.js';
+import { standardDeviation } from '../utils/numbers.js';
 
 export function calculateRollingStdDev(values: number[], period: number = 20): number[] {
   if (values.length < period) {
