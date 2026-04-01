@@ -2,12 +2,12 @@ import { config } from '../config/env.js';
 import { httpGet } from '../utils/http.js';
 import { globalCache } from '../utils/cache.js';
 import { ProviderError, DataNotFoundError } from '../utils/errors.js';
-import type { 
-  FundProvider, 
-  MfApiScheme, 
-  MfApiSchemeDetails, 
-  MfApiLatestNav, 
-  MfApiNavRecord, 
+import type {
+  FundProvider,
+  MfApiScheme,
+  MfApiSchemeDetails,
+  MfApiLatestNav,
+  MfApiNavRecord,
 } from './types.js';
 
 export class MfApiProvider implements FundProvider {
@@ -25,10 +25,10 @@ export class MfApiProvider implements FundProvider {
   async searchSchemes(query: string, limit: number = 10): Promise<MfApiScheme[]> {
     try {
       const cacheKey = this.getCacheKey('search', { q: query, limit: limit.toString() });
-      
+
       return await globalCache.getOrSet(cacheKey, async () => {
         const response = await httpGet<MfApiScheme[]>(`${this.baseUrl}/mf/search?q=${encodeURIComponent(query)}`);
-        
+
         if (!Array.isArray(response)) {
           throw new DataNotFoundError(`No response for query: ${query}`);
         }
@@ -50,10 +50,10 @@ export class MfApiProvider implements FundProvider {
   async listSchemes(page: number = 1, limit: number = 20): Promise<{ schemes: MfApiScheme[]; total: number }> {
     try {
       const cacheKey = this.getCacheKey('list', { page: page.toString(), limit: limit.toString() });
-      
+
       return await globalCache.getOrSet(cacheKey, async () => {
         const response = await httpGet<MfApiScheme[]>(`${this.baseUrl}/mf`);
-        
+
         if (!Array.isArray(response)) {
           throw new DataNotFoundError('No schemes data available');
         }
@@ -79,10 +79,10 @@ export class MfApiProvider implements FundProvider {
   async getSchemeDetails(schemeCode: string): Promise<MfApiSchemeDetails> {
     try {
       const cacheKey = this.getCacheKey('details', { schemeCode });
-      
+
       return await globalCache.getOrSet(cacheKey, async () => {
         const response = await httpGet<MfApiSchemeDetails>(`${this.baseUrl}/mf/${schemeCode}`);
-        
+
         if (!response.meta || !response.data) {
           throw new DataNotFoundError(`Scheme details not found for code: ${schemeCode}`);
         }
@@ -103,15 +103,15 @@ export class MfApiProvider implements FundProvider {
   async getLatestNav(schemeCode: string): Promise<MfApiLatestNav> {
     try {
       const cacheKey = this.getCacheKey('latest', { schemeCode });
-      
+
       return await globalCache.getOrSet(cacheKey, async () => {
-        const response = await httpGet<MfApiLatestNav>(`${this.baseUrl}/mf/${schemeCode}/latest`);
-        
-        if (!response.nav || !response.date) {
+        const response = await httpGet<MfApiSchemeDetails>(`${this.baseUrl}/mf/${schemeCode}/latest`);
+        const navData = response.data[0];
+        if (!navData || !navData.date) {
           throw new DataNotFoundError(`Latest NAV not found for scheme: ${schemeCode}`);
         }
 
-        return response;
+        return navData;
       }, 60) as Promise<MfApiLatestNav>;
 
     } catch (error) {
@@ -129,12 +129,12 @@ export class MfApiProvider implements FundProvider {
       const params: Record<string, string> = { schemeCode };
       if (fromDate) params.fromDate = fromDate;
       if (toDate) params.toDate = toDate;
-      
+
       const cacheKey = this.getCacheKey('history', params);
-      
+
       return await globalCache.getOrSet(cacheKey, async () => {
         const details = await this.getSchemeDetails(schemeCode);
-        
+
         if (!details.data || details.data.length === 0) {
           throw new DataNotFoundError(`NAV history not found for scheme: ${schemeCode}`);
         }

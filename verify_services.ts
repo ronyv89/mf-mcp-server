@@ -20,7 +20,7 @@ async function verifyServices() {
     console.error('❌ List Error:', e.message);
   }
 
-  const testSchemeCode = '102885'; // SBI EQUITY HYBRID FUND (Active)
+  const testSchemeCode = '118533';
 
   console.log(`\n--- 3. Testing mutualFundService.getFundDetails (${testSchemeCode}) ---`);
   try {
